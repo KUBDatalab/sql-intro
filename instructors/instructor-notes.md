@@ -68,4 +68,71 @@ sqlite> .schema
 - Where to go for more SQL tutorials: [https://brohrer.github.io/sql\_resources.html](https://brohrer.github.io/sql_resources.html).
 - Software Carpentry has some starter lesson material on interacting with databases with [Python](https://swcarpentry.github.io/sql-novice-survey/10-prog) and [R](https://swcarpentry.github.io/sql-novice-survey/11-prog-R).
 
+## SQL Murder Mystery (spoilers)
 
+Allow 5 minutes to switch databases and 35 minutes for pair work.
+If time is short, skip the optional DOAJ challenges. Before class, try the
+[Knight Lab site](https://mystery.knightlab.com/) on the teaching network
+and keep a local [SQLite copy](https://github.com/NUKnightLab/sql-mysteries/raw/master/sql-murder-mystery.db)
+available. Keep this page off the projector.
+
+### Report and witnesses
+
+```sql
+SELECT description FROM crime_scene_report
+WHERE date = 20180115 AND type = 'murder' AND city = 'SQL City';
+
+SELECT id, name FROM person
+WHERE address_street_name = 'Northwestern Dr'
+ORDER BY address_number DESC LIMIT 1;
+
+SELECT id, name FROM person
+WHERE address_street_name = 'Franklin Ave' AND name LIKE 'Annabel %';
+
+SELECT person_id, transcript FROM interview
+WHERE person_id = 14887 OR person_id = 16371;
+```
+
+Check for Morty Schapiro (14887) and Annabel Miller (16371).
+Ask pairs why sorting all addresses before choosing a street could
+lead to the wrong witness if they took the first row too early.
+
+### Compare candidates
+
+```sql
+SELECT p.id, p.name, m.id AS membership, d.plate_number
+FROM get_fit_now_member AS m
+JOIN get_fit_now_check_in AS c ON c.membership_id = m.id
+JOIN person AS p ON p.id = m.person_id
+LEFT JOIN drivers_license AS d ON d.id = p.license_id
+WHERE m.id LIKE '48Z%'
+  AND m.membership_status = 'gold'
+  AND c.check_in_date = 20180109;
+```
+
+Compare Joe Germuska and Jeremy Bowers. The left join preserves candidates
+who lack a matching licence record. Replace the final semicolon with
+`AND d.plate_number LIKE '%H42W%';`. Jeremy Bowers (67318) is the
+only confirmed match. Ask whether a missing licence proves that someone
+could not have driven the car. Have pairs check the name on the site.
+
+### Extension
+
+```sql
+SELECT transcript FROM interview WHERE person_id = 67318;
+
+SELECT p.id, p.name, COUNT(*) AS visits
+FROM person AS p
+JOIN drivers_license AS d ON d.id = p.license_id
+JOIN facebook_event_checkin AS f ON f.person_id = p.id
+WHERE d.gender = 'female' AND d.hair_color = 'red'
+  AND d.height BETWEEN 65 AND 67
+  AND d.car_make = 'Tesla' AND d.car_model = 'Model S'
+  AND f.event_name = 'SQL Symphony Concert'
+  AND f.date BETWEEN 20171201 AND 20171231
+GROUP BY p.id, p.name
+HAVING COUNT(*) = 3;
+```
+
+Miranda Priestly is the organiser. To demonstrate why the two sources of evidence matter,
+remove the physical and vehicle filters and compare the candidates.
