@@ -30,7 +30,20 @@ ORDER BY First_Author ASC;
 
 What is interesting to note about this query is that we don't necessarily have to display the `First_Author` column in our results in order to sort by it.
 
-We can do this because sorting occurs earlier in the computational pipeline than field selection.
+In SQLite, a simple query can sort by a column that is absent from the result.
+What if we want just the first title alphabetically for this journal?
+
+```sql
+SELECT Title
+FROM articles
+WHERE ISSNs = '2067-2764|2247-6202'
+ORDER BY Title ASC
+LIMIT 1;
+```
+
+Try changing `ASC` to `DESC`. The filter determines which rows qualify,
+the sort determines their order, and `LIMIT 1` keeps the first row.
+If several rows tie, add a second sort column to break the tie.
 
 :::::::::::::::::::::::::::::::::::::::::  callout
 
